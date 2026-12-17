@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b37">
+  <meta name="description" content="전자영수증으로 구매일을 기록하고 식재료 확인 시점을 알려주는 냉장고 관리 시제품">
+  <title>냉장고 한눈에 | 식료품 관리 시제품</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#163431;background:#f4f8f6;font-size:16px}
+    *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
+    .shell{max-width:1100px;margin:auto;padding:0 24px 64px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0}.brand{display:flex;align-items:center;gap:11px;font-weight:800;color:#123b37}.brandmark{width:36px;height:36px;border-radius:12px;background:#1e7468;color:white;display:grid;place-items:center;font-size:22px}.eyebrow{color:#287e71;font-weight:800;font-size:.83rem;letter-spacing:.04em}.top-actions{display:flex;gap:10px;align-items:center}
+    h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.18;letter-spacing:-.04em;margin:10px 0 14px}h2{font-size:1.35rem;margin:0 0 8px;letter-spacing:-.025em}h3{font-size:1.05rem;margin:0 0 8px}p{line-height:1.6;margin:0}.muted{color:#617771}.small{font-size:.88rem}.hero{background:#123b37;color:white;border-radius:28px;padding:36px;display:grid;grid-template-columns:1.45fr .75fr;gap:25px;align-items:center;box-shadow:0 18px 40px #123b3720}.hero .eyebrow{color:#8ee0ca}.hero p{color:#d2e4df;max-width:620px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}.hero-visual{background:#f3fbf8;color:#163431;border-radius:22px;padding:22px;min-height:205px}.hero-visual strong{display:block;font-size:1.08rem;margin-bottom:16px}.mini-row{display:flex;justify-content:space-between;border-bottom:1px solid #dbeae5;padding:9px 0;font-size:.91rem}.mini-row:last-child{border:0}.pill{border-radius:999px;padding:4px 10px;font-size:.76rem;font-weight:700;background:#e3f3ec;color:#286d51}.pill.amber{background:#fff0d5;color:#946412}
+    .btn{border:1px solid #cbdcd6;background:white;color:#16483f;border-radius:12px;padding:10px 15px;font-weight:750;min-height:44px}.btn:hover{border-color:#2d8a76}.btn.primary{background:#2d927e;border-color:#2d927e;color:white}.btn.primary:hover{background:#227564}.btn.ghost{background:transparent;color:inherit;border-color:#ffffff69}.btn.danger{color:#b04134;border-color:#eac8c3}.btn.tiny{padding:7px 10px;min-height:36px;font-size:.84rem}.content-grid{display:grid;grid-template-columns:1fr 330px;gap:22px;margin-top:24px}.stack{display:grid;gap:22px}.card{background:#fff;border:1px solid #dce9e3;border-radius:22px;padding:24px;box-shadow:0 5px 16px #23483b08}.card-head{display:flex;justify-content:space-between;gap:15px;align-items:start;margin-bottom:18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f3f8f5;border-radius:14px;padding:15px}.stat strong{display:block;font-size:1.7rem;color:#14544a}.stat span{font-size:.85rem;color:#60736e}.notice{border-radius:14px;padding:14px 16px;background:#eaf5ef;color:#194e3c;margin:14px 0}.notice.warn{background:#fff3dc;color:#76541a}.notice.info{background:#eaf2fa;color:#275273}.notice strong{display:block;margin-bottom:3px}.list{display:grid;gap:10px}.item{border:1px solid #e0ebe5;border-radius:15px;padding:16px;display:flex;justify-content:space-between;gap:15px;align-items:center}.item.due{border-color:#e7c682;background:#fffaf1}.item-main{min-width:0}.item-name{font-weight:800;overflow-wrap:anywhere}.meta{font-size:.85rem;color:#617771;margin-top:4px}.item-side{text-align:right;flex-shrink:0}.item-side strong{font-size:.91rem}.item-actions{display:flex;gap:6px;justify-content:end;margin-top:9px}.empty{padding:28px;text-align:center;border:1px dashed #b9d0c4;border-radius:16px;background:#f9fcfa;color:#5a746a}.section-note{font-size:.86rem;color:#637771;margin-top:13px}.upload{display:grid;gap:13px}.drop{border:2px dashed #afd1c4;background:#f7fbf9;border-radius:17px;text-align:center;padding:23px;cursor:pointer}.drop:hover{background:#eef7f2}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop strong{display:block;color:#1c574a}.field{display:grid;gap:7px;font-weight:700;font-size:.88rem}.field input,.field select,.field textarea{width:100%;min-height:43px;padding:10px 12px;border-radius:10px;border:1px solid #c9d8d0;background:white;color:#183b33}.field textarea{min-height:110px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #58b39e;outline-offset:1px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row.between{justify-content:space-between}.progress{height:8px;background:#e1ede7;border-radius:99px;overflow:hidden;display:none}.progress span{display:block;height:100%;width:0;background:#2d927e;transition:width .2s}.preview{max-width:100%;max-height:180px;object-fit:contain;border-radius:10px;display:none}.candidates{display:grid;gap:8px}.candidate{display:grid;grid-template-columns:24px 1fr 122px 34px;gap:8px;align-items:center}.candidate input[type=text],.candidate select{width:100%;min-height:38px;border:1px solid #c9d8d0;border-radius:9px;padding:7px;color:#1c3b33;background:white}.candidate button{border:0;background:#f4e8e5;color:#a54635;border-radius:8px;height:35px}.tabs{display:flex;gap:7px;margin:25px 0 15px;flex-wrap:wrap}.tab{border:0;background:transparent;color:#5b766d;padding:10px 14px;border-radius:10px;font-weight:750}.tab.active{background:#dceee5;color:#185b47}.hidden{display:none!important}.checklist{display:grid;gap:9px}.checklist li{line-height:1.5}.footer{padding-top:28px;color:#6b8277;font-size:.82rem}.badge{font-size:.75rem;border:1px solid #c4dcd2;border-radius:99px;padding:4px 9px;color:#28715a;font-weight:750}.inline-link{color:#1b705e;text-decoration:underline}.recipe{background:#eef6f2;border-radius:15px;padding:18px}.recipe p{font-size:.87rem;color:#5a746a}dialog{border:0;border-radius:20px;padding:24px;max-width:430px;width:calc(100% - 30px);box-shadow:0 20px 80px #0e292a55}dialog::backdrop{background:#0e292a80}dialog h2{margin-bottom:10px}dialog .row{justify-content:end;margin-top:18px}
+    @media(max-width:850px){.content-grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.hero-visual{display:none}}@media(max-width:600px){.shell{padding:0 15px 40px}.topbar{padding:16px 0}.top-actions .btn{padding:7px 9px;font-size:.82rem}.hero{padding:26px;border-radius:20px}.card{padding:18px;border-radius:18px}.stats{gap:6px}.stat{padding:10px}.stat strong{font-size:1.45rem}.item{align-items:start}.item-side{max-width:155px}.candidate{grid-template-columns:22px 1fr 100px 30px}.field-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brandmark" aria-hidden="true">⌂</span><span>냉장고 한눈에</span><span class="badge">과제 시제품</span></div>
+      <div class="top-actions"><button class="btn tiny" id="demoBtn">예시 데이터</button><button class="btn tiny" id="resetBtn">기록 초기화</button></div>
+    </header>
+
+    <section class="hero">
+      <div><div class="eyebrow">구매 기록에서 다음 확인까지</div><h1>냉장고에 뭐가 있었더라?</h1><p>전자영수증이나 주문내역을 읽어 구매일을 기록하고, 잊기 쉬운 식재료를 확인할 시점에 알려드립니다.</p><div class="hero-actions"><button class="btn primary" data-tab="register">구매내역 등록</button><button class="btn ghost" data-tab="inventory">내 식료품 보기</button></div></div>
+      <div class="hero-visual"><strong>오늘의 확인 예시</strong><div class="mini-row"><span>오이 · 5일 전 구매</span><span class="pill amber">확인 권장</span></div><div class="mini-row"><span>냉동만두 · 18일 전 구매</span><span class="pill">구매일 표시</span></div><div class="mini-row"><span>우유 · 확인 주기 선택</span><span class="pill">선택 기능</span></div></div>
+    </section>
+
+    <nav class="tabs" aria-label="주요 화면"><button class="tab active" data-tab="home">오늘</button><button class="tab" data-tab="register">구매내역 등록</button><button class="tab" data-tab="inventory">내 식료품</button><button class="tab" data-tab="about">이용 안내</button></nav>
+    <div id="syncStatus" class="notice info" role="status">서버에서 기록을 불러오는 중입니다.</div>
+    <section class="card" aria-label="다른 기기 연결">
+      <h2>다른 기기에서도 사용하기</h2>
+      <p class="muted small">로그인 없이 같은 기록을 보려면 아래 연결 코드를 다른 기기에 한 번 입력하세요. 코드를 아는 사람은 이 기록을 볼 수 있으니 공개하지 마세요.</p>
+      <div class="row" style="margin-top:12px"><input id="linkCode" type="text" readonly aria-label="내 연결 코드" style="min-width:220px;flex:1;padding:10px;border:1px solid #c9d8d0;border-radius:10px"><button class="btn" id="copyCodeBtn">코드 복사</button><button class="btn" id="showConnectBtn">기존 기록 연결</button></div>
+      <div id="connectPanel" class="row hidden" style="margin-top:12px"><input id="otherCode" type="text" maxlength="22" autocomplete="off" placeholder="다른 기기의 연결 코드" aria-label="다른 기기의 연결 코드" style="min-width:220px;flex:1;padding:10px;border:1px solid #c9d8d0;border-radius:10px"><button class="btn primary" id="connectBtn">이 기록 불러오기</button></div>
+    </section>
+
+    <main>
+      <section id="home" class="view content-grid">
+        <div class="stack">
+          <article class="card"><div class="card-head"><div><h2>확인할 식료품</h2><p class="muted small">품목별 확인 권장일 이틀 전부터 이곳에 표시합니다.</p></div></div><div id="dueList" class="list"></div><p class="section-note">확인 권장일은 식품의 소비기한이나 안전 판정이 아닙니다.</p></article>
+          <article class="card"><div class="card-head"><div><h2>최근 구매 기록</h2><p class="muted small">다음 장보기 전에 마지막 구매일을 확인하세요.</p></div><button class="btn tiny" data-tab="inventory">전체 보기</button></div><div id="recentList" class="list"></div></article>
+        </div>
+        <aside class="stack">
+          <article class="card"><h2>한눈에 보기</h2><div class="stats"><div class="stat"><strong id="totalCount">0</strong><span>등록 품목</span></div><div class="stat"><strong id="dueCount">0</strong><span>확인 알림</span></div><div class="stat"><strong id="longCount">0</strong><span>장기 보관</span></div></div></article>
+          <article class="card"><h2>메뉴 아이디어</h2><div class="recipe"><strong>재고를 활용한 메뉴 제안</strong><p>보유 재료를 바탕으로 메뉴를 추천하는 기능은 고도화 단계에서 검토 중입니다.</p></div><p class="section-note">현재 버전에서는 재고를 확인하는 핵심 흐름을 먼저 검증합니다.</p></article>
+        </aside>
+      </section>
+
+      <section id="register" class="view hidden content-grid">
+        <article class="card"><div class="card-head"><div><h2>구매내역 등록</h2><p class="muted small">마트 전자영수증, 온라인 주문내역, 종이 영수증 사진을 사용할 수 있습니다.</p></div></div>
+          <div class="upload">
+            <label class="drop" for="receiptFile"><strong>이미지를 선택하거나 이곳에 놓으세요</strong><span class="muted small">PNG, JPG, WEBP · 한글/영문 문자 인식</span><input id="receiptFile" type="file" accept="image/*"></label>
+            <img id="imagePreview" class="preview" alt="선택한 영수증 미리보기">
+            <div class="row"><button class="btn primary" id="ocrBtn" disabled>이미지에서 품목 읽기</button><button class="btn" id="sampleBtn">전자영수증 예시 사용</button></div>
+            <div id="ocrProgress" class="progress" aria-hidden="true"><span></span></div><p id="ocrStatus" class="muted small" role="status">이미지를 선택하면 읽기 버튼이 활성화됩니다.</p>
+            <label class="field">인식된 원문 <textarea id="rawText" placeholder="문자 인식 결과가 여기에 표시됩니다. 직접 붙여넣어도 됩니다."></textarea></label>
+            <div class="row"><button class="btn" id="parseBtn">원문에서 품목 찾기</button><span class="muted small">추출 결과는 저장 전에 수정할 수 있습니다.</span></div>
+            <div class="field-grid"><label class="field">구매일 <input id="purchaseDate" type="date"></label><label class="field">등록 출처 <select id="purchaseSource"><option>전자영수증</option><option>온라인 주문내역</option><option>종이 영수증</option><option>직접 입력</option></select></label></div>
+            <div><h3>추출 후보 <span id="candidateCount" class="badge">0개</span></h3><div id="candidateList" class="candidates"><div class="empty">이미지를 읽거나 예시를 불러오세요.</div></div></div>
+            <div class="row"><button class="btn" id="addCandidateBtn">품목 직접 추가</button><button class="btn primary" id="saveBtn">선택한 품목 저장</button></div>
+            <p class="section-note">이미지의 글자는 브라우저에서 인식합니다. 처음 실행할 때 문자 인식 도구를 내려받아 인터넷 연결이 필요합니다. 인식 결과는 정확하지 않을 수 있으므로 저장 전에 확인하세요.</p>
+          </div>
+        </article>
+        <aside class="stack"><article class="card"><h2>분류와 알림</h2><ul class="checklist"><li>신선식품: 기본 확인 간격으로 ‘아직 남아 있나요?’ 질문</li><li>냉장식품: 주·월 단위 확인 주기를 선택 가능</li><li>냉동·장기 보관: 마지막 구매일만 표시</li></ul></article><article class="card"><h2>장보기 앱 연동</h2><p class="muted small">외부 쇼핑몰 계정 연동 가능 여부는 확인 중입니다. 현재 버전은 이미지 등록으로 동작합니다.</p></article></aside>
+      </section>
+
+      <section id="inventory" class="view hidden content-grid"><article class="card"><div class="card-head"><div><h2>내 식료품</h2><p class="muted small">구매일, 확인 권장일, 확인 결과를 함께 봅니다.</p></div></div><div class="row" style="margin-bottom:14px"><label class="field" style="flex:1;min-width:180px">품목 검색 <input id="searchInput" type="search" placeholder="예: 오이, 냉동만두"></label><label class="field">분류 <select id="filterCategory"><option value="all">전체</option><option value="fresh">신선</option><option value="chilled">냉장</option><option value="frozen">냉동</option><option value="pantry">장기 보관</option></select></label></div><div id="inventoryList" class="list"></div></article><aside class="stack"><article class="card"><h2>표시 기준</h2><p class="muted small">‘남아 있음’은 사용자가 예라고 답한 상태입니다. 응답 전 품목은 실제 재고를 확인하지 않은 상태로 남습니다.</p><div class="notice info small">구매일과 확인 간격만으로는 음식의 부패 여부나 섭취 가능 여부를 알 수 없습니다.</div></article></aside></section>
+
+      <section id="about" class="view hidden content-grid"><article class="card"><h2>이 시제품의 범위</h2><p>전자영수증과 주문내역 이미지에서 상품명·구매일을 읽고, 식품별 기본 확인 간격에 따라 확인 권장 시점을 제안합니다. 알림은 앱을 열었을 때 표시됩니다.</p><div class="notice info"><strong>안전 안내</strong>확인 권장일은 소비기한이 아닙니다. 포장에 적힌 소비기한과 보관방법, 실제 식품 상태를 따로 확인하세요.</div><h3>시제품에서 가능한 일</h3><ul class="checklist"><li>이미지 문자 인식과 추출 품목 확인·수정</li><li>신선식품의 예/아니오 상태 기록</li><li>냉장식품의 확인 주기 선택</li><li>냉동·장기 보관 식품의 마지막 구매일 조회</li><li>연결 코드로 다른 기기에서도 같은 서버 기록 조회</li></ul><h3 style="margin-top:22px">현재 검토 중인 기능</h3><p class="muted">쇼핑몰 계정 자동 연동, 앱을 닫아도 오는 푸시 알림, 보유 재료 기반 메뉴 제안은 구현 전입니다.</p><p class="section-note">참고: <a class="inline-link" href="https://www.foodsafetykorea.go.kr/portal/board/board.do?menu_grp=MENU_NEW01&menu_no=4612" target="_blank" rel="noopener">식품안전나라 소비기한 안내</a></p></article></section>
+    </main>
+    <footer class="footer">비즈니스시스템분석및설계 개인 프로젝트 · 송채원 · 연결 코드별 서버 저장 시제품</footer>
+  </div>
+
+  <dialog id="intervalDialog"><h2>확인 간격 선택</h2><p id="intervalItem" class="muted"></p><label class="field" style="margin-top:15px">얼마마다 확인할까요?<select id="intervalSelect"><option value="7">매주</option><option value="14">2주마다</option><option value="30">매월</option></select></label><p class="section-note">이 간격은 상태를 다시 확인할 시점이며 실제 소비기한이 아닙니다.</p><div class="row"><button class="btn" id="intervalCancel">취소</button><button class="btn primary" id="intervalSave">저장</button></div></dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+  <script>
+    (()=>{
+      'use strict';
+      const $=s=>document.querySelector(s);
+      const localDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const today=()=>localDate(new Date());
+      const addDays=(date,n)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return localDate(d)};
+      const daysAgo=n=>addDays(today(),-n);
+      const names={fresh:'신선식품',chilled:'냉장식품',frozen:'냉동식품',pantry:'장기 보관'};
+      const rules=[
+        {words:['상추','시금치','깻잎','양상추','샐러드','콩나물','숙주','청경채','부추'],category:'fresh',days:3},
+        {words:['오이','토마토','딸기','버섯','브로콜리','애호박','가지','파프리카'],category:'fresh',days:5},
+        {words:['양파','감자','고구마','당근','사과','배','마늘'],category:'fresh',days:14},
+        {words:['두부','우유','요거트','요구르트','계란','달걀','치즈','햄'],category:'chilled',days:7},
+        {words:['냉동','만두','아이스크림','냉동밥'],category:'frozen',days:null},
+        {words:['간장','굴소스','참기름','식용유','쌀','라면','통조림','밀가루','파스타','설탕','소금'],category:'pantry',days:null}
+      ];
+      function classify(name){const x=name.toLowerCase();for(const r of rules)if(r.words.some(w=>x.includes(w)))return {category:r.category,days:r.days};return {category:'fresh',days:7}}
+      const CODE_KEY='fridge-eye-link-code-v2';
+      const validCode=code=>/^[A-Za-z0-9_-]{22}$/.test(code);
+      function createCode(){const bytes=crypto.getRandomValues(new Uint8Array(16));return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
+      let linkCode;
+      try{linkCode=localStorage.getItem(CODE_KEY)}catch{}
+      if(!validCode(linkCode)){linkCode=createCode();try{localStorage.setItem(CODE_KEY,linkCode)}catch{}}
+      $('#linkCode').value=linkCode;
+      let items=[],version=0,ready=false,writeQueue=Promise.resolve(),epoch=0,candidates=[],selectedFile=null,editIntervalId=null;
+      function syncStatus(message,error=false){const box=$('#syncStatus');box.className=error?'notice warn':'notice info';box.innerHTML=message}
+      $('#copyCodeBtn').onclick=async()=>{try{await navigator.clipboard.writeText(linkCode);syncStatus('연결 코드를 복사했습니다. 다른 기기에서 기존 기록 연결을 누르세요.')}catch{syncStatus('코드 복사에 실패했습니다. 코드 칸을 선택해 직접 복사해 주세요.',true)}};
+      $('#showConnectBtn').onclick=()=>{$('#connectPanel').classList.toggle('hidden');$('#otherCode').focus()};
+      $('#connectBtn').onclick=async()=>{
+        const code=$('#otherCode').value.trim();
+        if(!validCode(code)){syncStatus('연결 코드는 영문·숫자 22자리입니다.',true);return}
+        if(code===linkCode){syncStatus('이미 이 기록에 연결되어 있습니다.');return}
+        await writeQueue;
+        linkCode=code;try{localStorage.setItem(CODE_KEY,code)}catch{syncStatus('브라우저 저장이 꺼져 있어 다음 방문 때 코드를 다시 입력해야 합니다.',true)}
+        $('#linkCode').value=code;$('#otherCode').value='';$('#connectPanel').classList.add('hidden');
+        items=[];version=0;ready=false;epoch++;render();await loadItems();
+      };
+      async function loadItems(){
+        try{
+          const response=await fetch('/api/items',{headers:{'X-Fridge-Key':linkCode},cache:'no-store'});
+          if(!response.ok)throw Error('서버 응답 '+response.status);
+          const data=await response.json();
+          items=Array.isArray(data.items)?data.items:[];version=data.version||0;ready=true;render();
+          syncStatus('서버 연결됨 · 이 연결 코드의 기록 '+items.length+'개를 불러왔습니다.');
+        }catch(error){syncStatus('서버 기록을 불러오지 못했습니다: '+escapeHtml(error.message)+' · 잠시 뒤 새로고침해 주세요.',true)}
+      }
+      function save(){
+        if(!ready){syncStatus('서버 기록을 불러온 뒤 다시 시도해 주세요.',true);return}
+        const snapshot=JSON.parse(JSON.stringify(items)),requestEpoch=epoch;render();
+        syncStatus('서버에 저장 중입니다.');
+        writeQueue=writeQueue.then(async()=>{
+          if(requestEpoch!==epoch)return;
+          const response=await fetch('/api/items',{method:'PUT',headers:{'Content-Type':'application/json','X-Fridge-Key':linkCode},body:JSON.stringify({items:snapshot,version})});
+          if(!response.ok)throw Error(response.status===409?'다른 기기에서 기록이 변경되었습니다. 최신 기록을 불러옵니다.':'서버 저장 실패 ('+response.status+')');
+          const data=await response.json();version=data.version;
+          syncStatus('서버에 저장됨 · 다른 기기에서 같은 연결 코드로 확인할 수 있습니다.');
+        }).catch(async error=>{
+          epoch++;ready=false;syncStatus(escapeHtml(error.message),true);
+          await loadItems();
+        });
+      }
+      function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+      function fmt(date){return date?new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric'}).format(new Date(date+'T12:00:00')):'날짜 미상'}
+      function diff(date){return Math.round((new Date(today()+'T12:00:00')-new Date(date+'T12:00:00'))/86400000)}
+      function due(item){return item.status!=='absent'&&item.nextCheck&&item.nextCheck<=today()}
+      function remind(item){return item.status!=='absent'&&item.nextCheck&&item.nextCheck<=addDays(today(),2)}
+      function itemHtml(item,compact=false){const check=item.category==='fresh'||item.category==='chilled';const status=item.status==='present'?'남아 있음':item.status==='absent'?'남아 있지 않음':'미확인';const dueText=check&&item.status!=='absent'?(due(item)?'확인 권장':remind(item)?'곧 확인':`다음 확인 ${fmt(item.nextCheck)}`):`마지막 구매 ${fmt(item.purchased)}`;return `<div class="item ${due(item)?'due':''}"><div class="item-main"><div class="item-name">${escapeHtml(item.name)}</div><div class="meta">${names[item.category]} · 구매 ${fmt(item.purchased)} · ${status}</div></div><div class="item-side"><strong>${dueText}</strong><div class="item-actions">${check&&item.status!=='absent'?`<button class="btn tiny" data-answer="yes" data-id="${item.id}" aria-label="${escapeHtml(item.name)} 남아 있음">예</button><button class="btn tiny" data-answer="no" data-id="${item.id}" aria-label="${escapeHtml(item.name)} 남아 있지 않음">아니오</button>`:''}${!compact&&item.category==='chilled'?`<button class="btn tiny" data-interval="${item.id}">주기</button>`:''}${!compact?`<button class="btn tiny danger" data-delete="${item.id}">삭제</button>`:''}</div></div></div>`}
+      function render(){const active=items.filter(i=>i.status!=='absent');const dueItems=active.filter(remind).sort((a,b)=>a.nextCheck.localeCompare(b.nextCheck));$('#totalCount').textContent=items.length;$('#dueCount').textContent=dueItems.length;$('#longCount').textContent=active.filter(i=>i.category==='frozen'||i.category==='pantry').length;$('#dueList').innerHTML=dueItems.length?dueItems.map(i=>itemHtml(i,true)).join(''):'<div class="empty">지금 확인할 품목이 없어요. 구매내역을 등록하거나 예시 데이터를 불러보세요.</div>';$('#recentList').innerHTML=items.length?[...items].sort((a,b)=>b.purchased.localeCompare(a.purchased)).slice(0,3).map(i=>itemHtml(i,true)).join(''):'<div class="empty">아직 등록된 구매내역이 없어요.</div>';const q=$('#searchInput').value.trim().toLowerCase(),filter=$('#filterCategory').value;const shown=[...items].filter(i=>(filter==='all'||i.category===filter)&&i.name.toLowerCase().includes(q)).sort((a,b)=>b.purchased.localeCompare(a.purchased));$('#inventoryList').innerHTML=shown.length?shown.map(i=>itemHtml(i)).join(''):'<div class="empty">조건에 맞는 품목이 없어요.</div>'}
+      function tab(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==name));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.classList.contains('tab')&&b.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'})}
+      document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-answer],[data-delete],[data-interval]');if(!t)return;if(t.dataset.tab){tab(t.dataset.tab);return}const id=t.dataset.id||t.dataset.delete||t.dataset.interval;const item=items.find(i=>i.id===id);if(!item)return;if(t.dataset.answer){item.status=t.dataset.answer==='yes'?'present':'absent';item.lastAnswered=today();item.nextCheck=item.status==='present'?addDays(today(),item.checkDays||7):null;save();return}if(t.dataset.delete){if(confirm(`${item.name} 기록을 삭제할까요?`)){items=items.filter(i=>i.id!==id);save()}return}if(t.dataset.interval){editIntervalId=id;$('#intervalItem').textContent=item.name;$('#intervalSelect').value=String(item.checkDays||7);$('#intervalDialog').showModal()}});
+      $('#intervalCancel').onclick=()=>$('#intervalDialog').close();$('#intervalSave').onclick=()=>{const item=items.find(i=>i.id===editIntervalId);if(item){item.checkDays=Number($('#intervalSelect').value);item.nextCheck=addDays(item.lastAnswered||item.purchased,item.checkDays);save()}$('#intervalDialog').close()};
+      $('#searchInput').oninput=render;$('#filterCategory').onchange=render;
+      $('#receiptFile').onchange=e=>setFile(e.target.files[0]);
+      const drop=$('.drop');drop.ondragover=e=>{e.preventDefault();drop.style.borderColor='#2d927e'};drop.ondragleave=()=>drop.style.borderColor='';drop.ondrop=e=>{e.preventDefault();drop.style.borderColor='';setFile(e.dataTransfer.files[0])};
+      function setFile(f){if(!f)return;if(!f.type.startsWith('image/')){$('#ocrStatus').textContent='이미지 파일만 사용할 수 있습니다.';return}selectedFile=f;$('#ocrBtn').disabled=false;const img=$('#imagePreview');img.src=URL.createObjectURL(f);img.style.display='block';$('#ocrStatus').textContent=`${f.name} 선택됨. 글자 읽기를 시작할 수 있습니다.`}
+      $('#ocrBtn').onclick=async()=>{if(!selectedFile)return;const status=$('#ocrStatus'),bar=$('#ocrProgress');bar.style.display='block';bar.firstElementChild.style.width='10%';$('#ocrBtn').disabled=true;try{if(!window.Tesseract)throw Error('문자 인식 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');status.textContent='한글·영문 인식 모델을 준비하고 있습니다.';const worker=await Tesseract.createWorker(['kor','eng'],1,{logger:m=>{if(m.progress)bar.firstElementChild.style.width=`${Math.round(m.progress*100)}%`;if(m.status)status.textContent=`문자 인식 중: ${m.status}`}});try{const result=await worker.recognize(selectedFile);$('#rawText').value=result.data.text||'';parseText();status.textContent=`인식 완료 · ${candidates.length}개 후보를 찾았습니다. 저장 전 확인하세요.`}finally{await worker.terminate()}}catch(err){status.textContent=`인식 실패: ${err.message} 원문 칸에 내용을 붙여넣거나 직접 품목을 추가할 수 있습니다.`}finally{$('#ocrBtn').disabled=false;setTimeout(()=>bar.style.display='none',800)}};
+      const sample=`마트 전자영수증\n구매일 2026.12.05\n오이 2개 3,500원\n양파 1망 4,200원\n우유 1L 2,900원\n냉동만두 1봉 6,900원\n간장 500ml 4,800원\n합계 22,300원`;
+      $('#sampleBtn').onclick=()=>{$('#rawText').value=sample;$('#purchaseDate').value='2026-12-05';$('#purchaseSource').value='전자영수증';parseText();$('#ocrStatus').textContent='예시 전자영수증을 불러왔습니다.'};
+      $('#parseBtn').onclick=parseText;
+      function parseDate(text){const m=text.match(/(20\d{2})[.\-/년\s]+(0?[1-9]|1[0-2])[.\-/월\s]+(0?[1-9]|[12]\d|3[01])/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''}
+      function parseText(){const text=$('#rawText').value;$('#purchaseDate').value=parseDate(text);const skip=/영수증|구매일|결제|승인|합계|총액|공급가|부가세|할인|카드|주소|전화|사업자|번호|마트|배송비|주문번호|소계|거스름|매장명/;const seen=new Set();candidates=text.split(/\r?\n/).map(line=>line.replace(/^\s*[\d*#.-]+\s*/,'').replace(/\s+(?:\d+\s*개|\d+\s*봉|\d+\s*망|\d+\s*팩|\d+\s*원|[\d,]+원?|₩[\d,]+).*$/,'').replace(/\s+[\d,]{3,}\s*$/,'').trim()).filter(line=>line.length>=2&&line.length<=42&&/[가-힣A-Za-z]/.test(line)&&!skip.test(line)&&!/^20\d{2}/.test(line)).filter(line=>{if(seen.has(line))return false;seen.add(line);return true}).map(name=>({...classify(name),name,selected:true}));renderCandidates()}
+      function renderCandidates(){const host=$('#candidateList');$('#candidateCount').textContent=`${candidates.length}개`;host.innerHTML=candidates.length?candidates.map((c,i)=>`<div class="candidate"><input type="checkbox" data-candidate-check="${i}" ${c.selected?'checked':''} aria-label="${escapeHtml(c.name)} 저장"><input type="text" data-candidate-name="${i}" value="${escapeHtml(c.name)}" aria-label="품목명"><select data-candidate-category="${i}" aria-label="품목 분류">${Object.entries(names).map(([v,n])=>`<option value="${v}" ${c.category===v?'selected':''}>${n}</option>`).join('')}</select><button type="button" data-candidate-remove="${i}" aria-label="품목 삭제">×</button></div>`).join(''):'<div class="empty">추출된 품목이 없어요. 직접 추가할 수 있습니다.</div>'}
+      $('#candidateList').addEventListener('input',e=>{const t=e.target;if(t.dataset.candidateName!==undefined)candidates[Number(t.dataset.candidateName)].name=t.value;if(t.dataset.candidateCategory!==undefined){const c=candidates[Number(t.dataset.candidateCategory)];c.category=t.value;c.days=c.category==='chilled'?7:c.category==='fresh'?7:null}});
+      $('#candidateList').addEventListener('change',e=>{const t=e.target;if(t.dataset.candidateCheck!==undefined)candidates[Number(t.dataset.candidateCheck)].selected=t.checked});
+      $('#candidateList').addEventListener('click',e=>{const t=e.target.closest('[data-candidate-remove]');if(t){candidates.splice(Number(t.dataset.candidateRemove),1);renderCandidates()}});
+      $('#addCandidateBtn').onclick=()=>{candidates.push({name:'',category:'fresh',days:7,selected:true});renderCandidates();const inputs=document.querySelectorAll('[data-candidate-name]');inputs[inputs.length-1].focus()};
+      $('#saveBtn').onclick=()=>{const date=$('#purchaseDate').value;if(!date){alert('구매일을 선택해 주세요.');return}const selected=candidates.filter(c=>c.selected&&c.name.trim());if(!selected.length){alert('저장할 품목을 하나 이상 선택해 주세요.');return}for(const c of selected){const checkDays=c.category==='fresh'||c.category==='chilled'?(c.days||7):null;items.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name:c.name.trim(),category:c.category,purchased:date,source:$('#purchaseSource').value,status:'unknown',checkDays,nextCheck:checkDays?addDays(date,checkDays):null,lastAnswered:null})}save();candidates=[];renderCandidates();$('#rawText').value='';$('#receiptFile').value='';$('#imagePreview').style.display='none';selectedFile=null;$('#ocrBtn').disabled=true;$('#ocrStatus').textContent=`${selected.length}개 품목을 저장했습니다.`;tab('inventory')};
+      $('#demoBtn').onclick=()=>{if(items.length&&!confirm('예시 품목을 현재 기록에 추가할까요?'))return;const demo=[['오이','fresh',5,8],['양파','fresh',14,4],['우유','chilled',7,3],['냉동만두','frozen',null,18],['간장','pantry',null,30]];for(const [name,category,checkDays,ago] of demo){const purchased=daysAgo(ago);items.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,category,purchased,source:'예시 데이터',status:'unknown',checkDays,nextCheck:checkDays?addDays(purchased,checkDays):null,lastAnswered:null})}save();tab('home')};
+      $('#resetBtn').onclick=()=>{if(!items.length)return;if(confirm('모든 구매 기록을 삭제할까요? 이 작업은 되돌릴 수 없습니다.')){items=[];save()}};
+      $('#purchaseDate').value=today();render();loadItems();
+    })();
+  </script>
+</body>
+</html>
+
