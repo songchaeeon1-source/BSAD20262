@@ -31,9 +31,12 @@
     <div id="syncStatus" class="notice info" role="status">서버에서 기록을 불러오는 중입니다.</div>
     <section class="card" aria-label="다른 기기 연결">
       <h2>다른 기기에서도 사용하기</h2>
-      <p class="muted small">로그인 없이 같은 기록을 보려면 아래 연결 코드를 다른 기기에 한 번 입력하세요. 코드를 아는 사람은 이 기록을 볼 수 있으니 공개하지 마세요.</p>
-      <div class="row" style="margin-top:12px"><input id="linkCode" type="text" readonly aria-label="내 연결 코드" style="min-width:220px;flex:1;padding:10px;border:1px solid #c9d8d0;border-radius:10px"><button class="btn" id="copyCodeBtn">코드 복사</button><button class="btn" id="showConnectBtn">기존 기록 연결</button></div>
-      <div id="connectPanel" class="row hidden" style="margin-top:12px"><input id="otherCode" type="text" maxlength="22" autocomplete="off" placeholder="다른 기기의 연결 코드" aria-label="다른 기기의 연결 코드" style="min-width:220px;flex:1;padding:10px;border:1px solid #c9d8d0;border-radius:10px"><button class="btn primary" id="connectBtn">이 기록 불러오기</button></div>
+      <p class="muted small">로그인 없이 같은 기록을 보려면 나만의 코드를 정해 사용하세요. 다른 기기에서 같은 코드를 입력하면 기록이 열립니다. 코드를 아는 사람도 기록을 볼 수 있으니 공개하지 마세요.</p>
+      <div class="row" style="margin-top:12px"><input id="customCode" type="password" minlength="10" maxlength="64" autocomplete="new-password" placeholder="나만의 코드 (10자 이상)" aria-label="나만의 코드" style="min-width:220px;flex:1;padding:10px;border:1px solid #c9d8d0;border-radius:10px"><button class="btn primary" id="setCodeBtn">내 코드 설정·변경</button></div>
+      <p id="customModeNotice" class="section-note hidden">나만의 코드가 설정되어 있습니다. 다른 기기에서 같은 코드를 입력하세요.</p>
+      <div id="autoCodeRow" class="row" style="margin-top:12px"><input id="linkCode" type="text" readonly aria-label="자동 연결 코드" style="min-width:220px;flex:1;padding:10px;border:1px solid #c9d8d0;border-radius:10px"><button class="btn" id="copyCodeBtn">자동 코드 복사</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="showConnectBtn">기존 기록 연결</button></div>
+      <div id="connectPanel" class="hidden" style="margin-top:12px"><div class="row"><input id="otherCode" type="password" maxlength="64" autocomplete="off" placeholder="다른 기기에서 정한 나만의 코드" aria-label="기존 나만의 코드" style="min-width:220px;flex:1;padding:10px;border:1px solid #c9d8d0;border-radius:10px"><button class="btn primary" id="connectBtn">내 코드로 연결</button></div><div class="row" style="margin-top:8px"><input id="legacyCode" type="text" maxlength="22" autocomplete="off" placeholder="기존 22자리 자동 코드" aria-label="기존 자동 코드" style="min-width:220px;flex:1;padding:10px;border:1px solid #c9d8d0;border-radius:10px"><button class="btn" id="connectAutoBtn">자동 코드로 연결</button></div></div>
     </section>
 
     <main>
@@ -55,10 +58,10 @@
             <img id="imagePreview" class="preview" alt="선택한 영수증 미리보기">
             <div class="row"><button class="btn primary" id="ocrBtn" disabled>이미지에서 품목 읽기</button><button class="btn" id="sampleBtn">전자영수증 예시 사용</button></div>
             <div id="ocrProgress" class="progress" aria-hidden="true"><span></span></div><p id="ocrStatus" class="muted small" role="status">이미지를 선택하면 읽기 버튼이 활성화됩니다.</p>
-            <label class="field">인식된 원문 <textarea id="rawText" placeholder="문자 인식 결과가 여기에 표시됩니다. 직접 붙여넣어도 됩니다."></textarea></label>
-            <div class="row"><button class="btn" id="parseBtn">원문에서 품목 찾기</button><span class="muted small">추출 결과는 저장 전에 수정할 수 있습니다.</span></div>
+            <label class="field">인식된 원문 또는 품목명 <textarea id="rawText" placeholder="여기에 입력하거나 붙여넣으세요. 예: 오이, 양파, 우유"></textarea></label>
+            <p class="muted small">입력하면 품목이 아래에 자동으로 채워집니다. 저장 전에 이름과 분류를 확인하세요.</p>
             <div class="field-grid"><label class="field">구매일 <input id="purchaseDate" type="date"></label><label class="field">등록 출처 <select id="purchaseSource"><option>전자영수증</option><option>온라인 주문내역</option><option>종이 영수증</option><option>직접 입력</option></select></label></div>
-            <div><h3>추출 후보 <span id="candidateCount" class="badge">0개</span></h3><div id="candidateList" class="candidates"><div class="empty">이미지를 읽거나 예시를 불러오세요.</div></div></div>
+            <div><h3>자동 추출된 품목 <span id="candidateCount" class="badge">0개</span></h3><div id="candidateList" class="candidates"><div class="empty">원문을 입력하거나 이미지를 읽어 주세요.</div></div></div>
             <div class="row"><button class="btn" id="addCandidateBtn">품목 직접 추가</button><button class="btn primary" id="saveBtn">선택한 품목 저장</button></div>
             <p class="section-note">이미지의 글자는 브라우저에서 인식합니다. 처음 실행할 때 문자 인식 도구를 내려받아 인터넷 연결이 필요합니다. 인식 결과는 정확하지 않을 수 있으므로 저장 전에 확인하세요.</p>
           </div>
@@ -95,24 +98,65 @@
       ];
       function classify(name){const x=name.toLowerCase();for(const r of rules)if(r.words.some(w=>x.includes(w)))return {category:r.category,days:r.days};return {category:'fresh',days:7}}
       const CODE_KEY='fridge-eye-link-code-v2';
+      const MODE_KEY='fridge-eye-link-mode-v1';
       const validCode=code=>/^[A-Za-z0-9_-]{22}$/.test(code);
       function createCode(){const bytes=crypto.getRandomValues(new Uint8Array(16));return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
-      let linkCode;
-      try{linkCode=localStorage.getItem(CODE_KEY)}catch{}
-      if(!validCode(linkCode)){linkCode=createCode();try{localStorage.setItem(CODE_KEY,linkCode)}catch{}}
-      $('#linkCode').value=linkCode;
+      async function deriveCustomCode(secret){
+        const code=secret.trim(),length=Array.from(code).length;
+        if(length<10||length>64)throw Error('나만의 코드는 10~64자로 입력해 주세요.');
+        const bytes=new TextEncoder(),material=await crypto.subtle.importKey('raw',bytes.encode(code),'PBKDF2',false,['deriveBits']);
+        const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:bytes.encode('fridge-eye-custom-v1'),iterations:150000,hash:'SHA-256'},material,128);
+        return btoa(String.fromCharCode(...new Uint8Array(bits))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+      }
+      let linkCode,codeMode='auto';
+      try{linkCode=localStorage.getItem(CODE_KEY);codeMode=localStorage.getItem(MODE_KEY)==='custom'?'custom':'auto'}catch{}
+      if(!validCode(linkCode)){linkCode=createCode();codeMode='auto';try{localStorage.setItem(CODE_KEY,linkCode);localStorage.setItem(MODE_KEY,'auto')}catch{}}
+      function updateCodeUI(){
+        $('#linkCode').value=codeMode==='auto'?linkCode:'';
+        $('#autoCodeRow').classList.toggle('hidden',codeMode==='custom');
+        $('#customModeNotice').classList.toggle('hidden',codeMode!=='custom');
+      }
+      updateCodeUI();
       let items=[],version=0,ready=false,writeQueue=Promise.resolve(),epoch=0,candidates=[],selectedFile=null,editIntervalId=null;
       function syncStatus(message,error=false){const box=$('#syncStatus');box.className=error?'notice warn':'notice info';box.innerHTML=message}
       $('#copyCodeBtn').onclick=async()=>{try{await navigator.clipboard.writeText(linkCode);syncStatus('연결 코드를 복사했습니다. 다른 기기에서 기존 기록 연결을 누르세요.')}catch{syncStatus('코드 복사에 실패했습니다. 코드 칸을 선택해 직접 복사해 주세요.',true)}};
       $('#showConnectBtn').onclick=()=>{$('#connectPanel').classList.toggle('hidden');$('#otherCode').focus()};
-      $('#connectBtn').onclick=async()=>{
-        const code=$('#otherCode').value.trim();
-        if(!validCode(code)){syncStatus('연결 코드는 영문·숫자 22자리입니다.',true);return}
+      async function switchCode(code,mode){
         if(code===linkCode){syncStatus('이미 이 기록에 연결되어 있습니다.');return}
         await writeQueue;
-        linkCode=code;try{localStorage.setItem(CODE_KEY,code)}catch{syncStatus('브라우저 저장이 꺼져 있어 다음 방문 때 코드를 다시 입력해야 합니다.',true)}
-        $('#linkCode').value=code;$('#otherCode').value='';$('#connectPanel').classList.add('hidden');
-        items=[];version=0;ready=false;epoch++;render();await loadItems();
+        const response=await fetch('/api/items',{headers:{'X-Fridge-Key':code},cache:'no-store'});
+        if(!response.ok)throw Error('기존 기록을 불러오지 못했습니다 ('+response.status+').');
+        const data=await response.json();
+        if(!data.version){syncStatus('입력한 코드에 저장된 기록이 없습니다. 코드를 다시 확인해 주세요.',true);return}
+        linkCode=code;codeMode=mode;
+        try{localStorage.setItem(CODE_KEY,code);localStorage.setItem(MODE_KEY,mode)}catch{syncStatus('브라우저 저장이 꺼져 있어 다음 방문 때 코드를 다시 입력해야 합니다.',true)}
+        updateCodeUI();$('#otherCode').value='';$('#legacyCode').value='';$('#connectPanel').classList.add('hidden');
+        items=Array.isArray(data.items)?data.items:[];version=data.version;ready=true;epoch++;render();
+        syncStatus('기존 기록 '+items.length+'개를 연결했습니다.');
+      }
+      $('#connectBtn').onclick=async()=>{
+        try{await switchCode(await deriveCustomCode($('#otherCode').value),'custom')}
+        catch(error){syncStatus(escapeHtml(error.message),true)}
+      };
+      $('#connectAutoBtn').onclick=async()=>{
+        const code=$('#legacyCode').value.trim();
+        if(!validCode(code)){syncStatus('자동 코드는 영문·숫자 22자리입니다.',true);return}
+        try{await switchCode(code,'auto')}catch(error){syncStatus(escapeHtml(error.message),true)}
+      };
+      $('#setCodeBtn').onclick=async()=>{
+        if(!ready){syncStatus('서버 기록을 불러온 뒤 코드를 변경해 주세요.',true);return}
+        try{
+          const token=await deriveCustomCode($('#customCode').value);
+          if(token===linkCode){syncStatus('이미 이 나만의 코드를 사용 중입니다.');return}
+          await writeQueue;
+          const response=await fetch('/api/migrate',{method:'POST',headers:{'Content-Type':'application/json','X-Fridge-Key':linkCode},body:JSON.stringify({newKey:token,version})});
+          if(!response.ok)throw Error(response.status===409?'이미 기록이 있는 코드이거나 다른 기기에서 기록이 변경됐습니다. 코드를 다시 확인해 주세요.':'코드 변경 실패 ('+response.status+')');
+          $('#customCode').value='';
+          linkCode=token;codeMode='custom';
+          try{localStorage.setItem(CODE_KEY,token);localStorage.setItem(MODE_KEY,'custom')}catch{}
+          updateCodeUI();version=(await response.json()).version;
+          syncStatus('나만의 코드로 변경했습니다. 기존 기록도 함께 옮겼습니다.');
+        }catch(error){syncStatus(escapeHtml(error.message),true)}
       };
       async function loadItems(){
         try{
@@ -155,9 +199,9 @@
       $('#ocrBtn').onclick=async()=>{if(!selectedFile)return;const status=$('#ocrStatus'),bar=$('#ocrProgress');bar.style.display='block';bar.firstElementChild.style.width='10%';$('#ocrBtn').disabled=true;try{if(!window.Tesseract)throw Error('문자 인식 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');status.textContent='한글·영문 인식 모델을 준비하고 있습니다.';const worker=await Tesseract.createWorker(['kor','eng'],1,{logger:m=>{if(m.progress)bar.firstElementChild.style.width=`${Math.round(m.progress*100)}%`;if(m.status)status.textContent=`문자 인식 중: ${m.status}`}});try{const result=await worker.recognize(selectedFile);$('#rawText').value=result.data.text||'';parseText();status.textContent=`인식 완료 · ${candidates.length}개 후보를 찾았습니다. 저장 전 확인하세요.`}finally{await worker.terminate()}}catch(err){status.textContent=`인식 실패: ${err.message} 원문 칸에 내용을 붙여넣거나 직접 품목을 추가할 수 있습니다.`}finally{$('#ocrBtn').disabled=false;setTimeout(()=>bar.style.display='none',800)}};
       const sample=`마트 전자영수증\n구매일 2026.12.05\n오이 2개 3,500원\n양파 1망 4,200원\n우유 1L 2,900원\n냉동만두 1봉 6,900원\n간장 500ml 4,800원\n합계 22,300원`;
       $('#sampleBtn').onclick=()=>{$('#rawText').value=sample;$('#purchaseDate').value='2026-12-05';$('#purchaseSource').value='전자영수증';parseText();$('#ocrStatus').textContent='예시 전자영수증을 불러왔습니다.'};
-      $('#parseBtn').onclick=parseText;
+      $('#rawText').addEventListener('input',parseText);
       function parseDate(text){const m=text.match(/(20\d{2})[.\-/년\s]+(0?[1-9]|1[0-2])[.\-/월\s]+(0?[1-9]|[12]\d|3[01])/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''}
-      function parseText(){const text=$('#rawText').value;$('#purchaseDate').value=parseDate(text);const skip=/영수증|구매일|결제|승인|합계|총액|공급가|부가세|할인|카드|주소|전화|사업자|번호|마트|배송비|주문번호|소계|거스름|매장명/;const seen=new Set();candidates=text.split(/\r?\n/).map(line=>line.replace(/^\s*[\d*#.-]+\s*/,'').replace(/\s+(?:\d+\s*개|\d+\s*봉|\d+\s*망|\d+\s*팩|\d+\s*원|[\d,]+원?|₩[\d,]+).*$/,'').replace(/\s+[\d,]{3,}\s*$/,'').trim()).filter(line=>line.length>=2&&line.length<=42&&/[가-힣A-Za-z]/.test(line)&&!skip.test(line)&&!/^20\d{2}/.test(line)).filter(line=>{if(seen.has(line))return false;seen.add(line);return true}).map(name=>({...classify(name),name,selected:true}));renderCandidates()}
+      function parseText(){const text=$('#rawText').value,date=parseDate(text);if(date)$('#purchaseDate').value=date;const skip=/영수증|구매일|결제|승인|합계|총액|공급가|부가세|할인|카드|주소|전화|사업자|번호|마트|배송비|주문번호|소계|거스름|매장명/;const seen=new Set();candidates=text.replace(/,(?=\s*[가-힣A-Za-z])/g,'\n').split(/\r?\n/).map(line=>line.replace(/^\s*[\d*#.-]+\s*/,'').replace(/\s+(?:\d+\s*개|\d+\s*봉|\d+\s*망|\d+\s*팩|\d+\s*원|[\d,]+원?|₩[\d,]+).*$/,'').replace(/\s+[\d,]{3,}\s*$/,'').trim()).filter(line=>(line.length>=2||['쌀','배','파','귤','콩','김'].includes(line))&&line.length<=42&&/[가-힣A-Za-z]/.test(line)&&!skip.test(line)&&!/^20\d{2}/.test(line)).filter(line=>{if(seen.has(line))return false;seen.add(line);return true}).map(name=>({...classify(name),name,selected:true}));renderCandidates()}
       function renderCandidates(){const host=$('#candidateList');$('#candidateCount').textContent=`${candidates.length}개`;host.innerHTML=candidates.length?candidates.map((c,i)=>`<div class="candidate"><input type="checkbox" data-candidate-check="${i}" ${c.selected?'checked':''} aria-label="${escapeHtml(c.name)} 저장"><input type="text" data-candidate-name="${i}" value="${escapeHtml(c.name)}" aria-label="품목명"><select data-candidate-category="${i}" aria-label="품목 분류">${Object.entries(names).map(([v,n])=>`<option value="${v}" ${c.category===v?'selected':''}>${n}</option>`).join('')}</select><button type="button" data-candidate-remove="${i}" aria-label="품목 삭제">×</button></div>`).join(''):'<div class="empty">추출된 품목이 없어요. 직접 추가할 수 있습니다.</div>'}
       $('#candidateList').addEventListener('input',e=>{const t=e.target;if(t.dataset.candidateName!==undefined)candidates[Number(t.dataset.candidateName)].name=t.value;if(t.dataset.candidateCategory!==undefined){const c=candidates[Number(t.dataset.candidateCategory)];c.category=t.value;c.days=c.category==='chilled'?7:c.category==='fresh'?7:null}});
       $('#candidateList').addEventListener('change',e=>{const t=e.target;if(t.dataset.candidateCheck!==undefined)candidates[Number(t.dataset.candidateCheck)].selected=t.checked});
