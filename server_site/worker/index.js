@@ -10,6 +10,15 @@ async function hashKey(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
 }
+async function resolveStorage(db, keyId) {
+  const alias = await db.prepare("SELECT user_id FROM fridge_alias WHERE alias_id = ?").bind(keyId).first();
+  return { userId: alias?.user_id || keyId, isAlias: Boolean(alias) };
+}
+async function keyIsTaken(db, keyId) {
+  const row = await db.prepare("SELECT version FROM fridge_data WHERE user_id = ?").bind(keyId).first();
+  const alias = await db.prepare("SELECT user_id FROM fridge_alias WHERE alias_id = ?").bind(keyId).first();
+  return Boolean(row || alias);
+}
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILED_LOOKUPS = 20;
 async function clientKey(request, secret) {
@@ -69,7 +78,7 @@ export default {
         },
       });
     }
-    if (url.pathname !== "/api/items" && url.pathname !== "/api/migrate")
+    if (url.pathname !== "/api/items" && url.pathname !== "/api/migrate" && url.pathname !== "/api/alias")
       return new Response("Not found", { status: 404 });
     if (!env.DB) return response({ error: "데이터베이스 연결이 없습니다." }, 503);
     const linkCode = request.headers.get("x-fridge-key");
@@ -82,6 +91,45 @@ export default {
       const now = Date.now();
       if (await checkThrottle(env.DB, throttleKey, now))
         return response({ error: "접속 시도가 많습니다. 15분 후 다시 시도해 주세요." }, 429);
+      const storage = await resolveStorage(env.DB, storageId);
+      if (url.pathname === "/api/alias") {
+        if (request.method !== "POST") return response({ error: "지원하지 않는 요청입니다." }, 405);
+        if (request.headers.get("origin") !== url.origin) return response({ error: "다른 사이트에서의 변경은 허용하지 않습니다." }, 403);
+        const raw = await request.text();
+        if (raw.length > 2000) return response({ error: "요청이 너무 큽니다." }, 413);
+        let payload;
+        try { payload = JSON.parse(raw); } catch { return response({ error: "잘못된 연결 요청입니다." }, 400); }
+        if (!validKey(payload?.newKey) || !Number.isInteger(payload.version) || payload.version < 1)
+          return response({ error: "연결 요청의 형식이 맞지 않습니다." }, 400);
+        const row = await env.DB.prepare("SELECT version FROM fridge_data WHERE user_id = ?").bind(storage.userId).first();
+        if (!row || row.version !== payload.version) {
+          await recordFailedLookup(env.DB, throttleKey, now);
+          return response({ error: "기록이 변경되었습니다." }, 409);
+        }
+        const aliasId = await hashKey(payload.newKey);
+        if (await keyIsTaken(env.DB, aliasId)) {
+          await recordFailedLookup(env.DB, throttleKey, now);
+          return response({ error: "이미 사용 중인 자동 패스워드입니다." }, 409);
+        }
+        let linked;
+        if (storage.isAlias) {
+          const result = await env.DB.prepare("INSERT OR IGNORE INTO fridge_alias (alias_id, user_id, kind) VALUES (?, ?, 'auto')")
+            .bind(aliasId, storage.userId).run();
+          linked = result.meta.changes === 1;
+        } else {
+          const results = await env.DB.batch([
+            env.DB.prepare("UPDATE fridge_data SET user_id = ? WHERE user_id = ? AND version = ?").bind(aliasId, storageId, payload.version),
+            env.DB.prepare("UPDATE fridge_alias SET user_id = ? WHERE user_id = ?").bind(aliasId, storageId),
+            env.DB.prepare("INSERT OR IGNORE INTO fridge_alias (alias_id, user_id, kind) VALUES (?, ?, 'custom')").bind(storageId, aliasId),
+          ]);
+          linked = results[0].meta.changes === 1 && results[2].meta.changes === 1;
+        }
+        if (!linked) {
+          await recordFailedLookup(env.DB, throttleKey, now);
+          return response({ error: "자동 패스워드 연결에 실패했습니다." }, 409);
+        }
+        return response({ version: row.version });
+      }
       if (url.pathname === "/api/migrate") {
         if (request.method !== "POST") return response({ error: "지원하지 않는 요청입니다." }, 405);
         if (request.headers.get("origin") !== url.origin) return response({ error: "다른 사이트에서의 변경은 허용하지 않습니다." }, 403);
@@ -89,33 +137,57 @@ export default {
         if (raw.length > 2000) return response({ error: "요청이 너무 큽니다." }, 413);
         let payload;
         try { payload = JSON.parse(raw); } catch { return response({ error: "잘못된 변경 요청입니다." }, 400); }
-        if (!validKey(payload?.newKey) || !Number.isInteger(payload.version) || payload.version < 0)
+        if (!validKey(payload?.newKey) || !Number.isInteger(payload.version) || payload.version < 0 || typeof payload.preserveCurrent !== "boolean")
           return response({ error: "코드 변경 요청의 형식이 맞지 않습니다." }, 400);
         const newStorageId = await hashKey(payload.newKey);
         if (newStorageId === storageId) return response({ error: "같은 코드입니다." }, 400);
-        const oldRow = await env.DB.prepare("SELECT version FROM fridge_data WHERE user_id = ?").bind(storageId).first();
+        const oldRow = await env.DB.prepare("SELECT version FROM fridge_data WHERE user_id = ?").bind(storage.userId).first();
         if ((oldRow?.version || 0) !== payload.version) {
           await recordFailedLookup(env.DB, throttleKey, now);
           return response({ error: "다른 기기에서 기록이 변경됐습니다." }, 409);
         }
-        const targetRow = await env.DB.prepare("SELECT version FROM fridge_data WHERE user_id = ?").bind(newStorageId).first();
-        if (targetRow) {
+        if (await keyIsTaken(env.DB, newStorageId)) {
           await recordFailedLookup(env.DB, throttleKey, now);
           return response({ error: "새 코드에 이미 기록이 있습니다." }, 409);
         }
-        let changed;
+        let changed = true;
         try {
-          if (oldRow) {
-            changed = await env.DB.prepare("UPDATE fridge_data SET user_id = ? WHERE user_id = ? AND version = ?")
-              .bind(newStorageId, storageId, payload.version).run();
+          if (payload.preserveCurrent) {
+            if (!oldRow) {
+              const results = await env.DB.batch([
+                env.DB.prepare("INSERT OR IGNORE INTO fridge_data (user_id, version, items) VALUES (?, ?, ?)").bind(storage.userId, 1, "[]"),
+                env.DB.prepare("DELETE FROM fridge_alias WHERE user_id = ? AND kind = 'custom'").bind(storage.userId),
+                env.DB.prepare("INSERT OR IGNORE INTO fridge_alias (alias_id, user_id, kind) VALUES (?, ?, 'custom')").bind(newStorageId, storage.userId),
+              ]);
+              changed = results[0].meta.changes === 1 && results[2].meta.changes === 1;
+            } else {
+              const results = await env.DB.batch([
+                env.DB.prepare("DELETE FROM fridge_alias WHERE user_id = ? AND kind = 'custom'").bind(storage.userId),
+                env.DB.prepare("INSERT OR IGNORE INTO fridge_alias (alias_id, user_id, kind) VALUES (?, ?, 'custom')").bind(newStorageId, storage.userId),
+              ]);
+              changed = results[1].meta.changes === 1;
+            }
+          } else if (storage.isAlias) {
+            const results = await env.DB.batch([
+              env.DB.prepare("INSERT OR IGNORE INTO fridge_alias (alias_id, user_id, kind) VALUES (?, ?, 'custom')").bind(newStorageId, storage.userId),
+              env.DB.prepare("DELETE FROM fridge_alias WHERE alias_id = ?").bind(storageId),
+            ]);
+            changed = results.every(result => result.meta.changes === 1);
+          } else if (oldRow) {
+            const results = await env.DB.batch([
+              env.DB.prepare("UPDATE fridge_data SET user_id = ? WHERE user_id = ? AND version = ?").bind(newStorageId, storageId, payload.version),
+              env.DB.prepare("UPDATE fridge_alias SET user_id = ? WHERE user_id = ?").bind(newStorageId, storageId),
+            ]);
+            changed = results[0].meta.changes === 1;
           } else {
-            changed = await env.DB.prepare("INSERT OR IGNORE INTO fridge_data (user_id, version, items) VALUES (?, ?, ?)")
+            const created = await env.DB.prepare("INSERT OR IGNORE INTO fridge_data (user_id, version, items) VALUES (?, ?, ?)")
               .bind(newStorageId, 1, "[]").run();
+            changed = created.meta.changes === 1;
           }
         } catch {
           return response({ error: "새 코드에 이미 기록이 있거나 기록이 변경됐습니다." }, 409);
         }
-        if (changed.meta.changes !== 1) {
+        if (!changed) {
           await recordFailedLookup(env.DB, throttleKey, now);
           return response({ error: "코드 변경이 충돌했습니다." }, 409);
         }
@@ -123,7 +195,7 @@ export default {
         return response({ version: oldRow?.version || 1 });
       }
       if (request.method === "GET") {
-        const row = await env.DB.prepare("SELECT version, items FROM fridge_data WHERE user_id = ?").bind(storageId).first();
+        const row = await env.DB.prepare("SELECT version, items FROM fridge_data WHERE user_id = ?").bind(storage.userId).first();
         if (!row) await recordFailedLookup(env.DB, throttleKey, now);
         return response({ version: row?.version || 0, items: row ? JSON.parse(row.items) : [] });
       }
@@ -143,10 +215,10 @@ export default {
       let result;
       if (payload.version === 0) {
         result = await env.DB.prepare("INSERT OR IGNORE INTO fridge_data (user_id, version, items) VALUES (?, ?, ?)")
-          .bind(storageId, nextVersion, JSON.stringify(items)).run();
+          .bind(storage.userId, nextVersion, JSON.stringify(items)).run();
       } else {
         result = await env.DB.prepare("UPDATE fridge_data SET version = ?, items = ? WHERE user_id = ? AND version = ?")
-          .bind(nextVersion, JSON.stringify(items), storageId, payload.version).run();
+          .bind(nextVersion, JSON.stringify(items), storage.userId, payload.version).run();
       }
       if (result.meta.changes !== 1) {
         await recordFailedLookup(env.DB, throttleKey, now);
