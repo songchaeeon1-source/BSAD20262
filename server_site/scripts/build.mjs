@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, copyFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -10,6 +10,8 @@ await mkdir(resolve(out, ".openai"), { recursive: true });
 await mkdir(resolve(out, "drizzle"), { recursive: true });
 await writeFile(resolve(out, "server/index.js"), "const page = " + JSON.stringify(page) + ";\n" + worker);
 await copyFile(resolve(root, ".openai/hosting.json"), resolve(out, ".openai/hosting.json"));
-await copyFile(resolve(root, "drizzle/0000_fridge_data.sql"), resolve(out, "drizzle/0000_fridge_data.sql"));
+for (const filename of await readdir(resolve(root, "drizzle"))) {
+  if (filename.endsWith(".sql")) await copyFile(resolve(root, "drizzle", filename), resolve(out, "drizzle", filename));
+}
 console.log("Built server with page and database migration");
 
